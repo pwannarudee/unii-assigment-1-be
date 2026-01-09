@@ -21,12 +21,11 @@ class ReportService {
             const { buyTransaction = [], sellTransaction = [] } = orderRes.data || {};
             const categoryData = productRes.data || {};
 
-            const flattenedBuyTransactions = this.flattenTransactions(buyTransaction, 'buy');
-            const flattenedSellTransactions = this.flattenTransactions(sellTransaction, 'sell');
+            const buyTransactions = this.transactions(buyTransaction, 'buy');
+            const sellTransactions = this.transactions(sellTransaction, 'sell');
 
             // รวมรายการซื้อและขายเข้าด้วยกัน
-            const allTransactions = [...flattenedBuyTransactions, ...flattenedSellTransactions];
-
+            const allTransactions = [...buyTransactions, ...sellTransactions];
             const { minPrice, maxPrice, ...otherFilters } = filters;
             const priceFilters = {};
             if (minPrice !== undefined && minPrice !== null) priceFilters.minPrice = minPrice;
@@ -49,8 +48,8 @@ class ReportService {
         }
     }
 
-    flattenTransactions(transactions, transactionType) {
-        const flattened = [];
+    transactions(transactions, transactionType) {
+        const list = [];
 
         transactions.forEach(transaction => {
             const { orderId, orderFinishedDate, orderFinishedTime, requestList = [] } = transaction;
@@ -61,7 +60,6 @@ class ReportService {
                 gradeRequests.forEach(gradeItem => {
                     const { grade, price, quantity, total } = gradeItem;
 
-                    // ใช้ Transaction Model
                     const txn = new Transaction({
                         orderId,
                         orderFinishedDate,
@@ -75,22 +73,20 @@ class ReportService {
                         transactionType
                     });
 
-                    flattened.push(txn);
+                    list.push(txn);
                 });
             });
         });
 
-        return flattened;
+        return list;
     }
 
-    /**
-     * Filter
-     * 1. วันที่ (orderFinishedDate)
-     * 2. หมวดหมู่และหมวดหมู่ย่อย (categoryId, subCategoryId)
-     * 3. หมายเลขคำสั่งซื้อ (orderId)
-     * 4. ช่วงราคา (minPrice - maxPrice)
-     * 5. เกรด (grade)
-     */
+
+    //  วันที่ (orderFinishedDate)
+    //  หมวดหมู่และหมวดหมู่ย่อย (categoryId, subCategoryId)
+    //  หมายเลขคำสั่งซื้อ (orderId)
+    //  ช่วงราคา (minPrice - maxPrice)
+    //  เกรด (grade)
     filterTransactions(transactions, filters) {
         let filtered = transactions;
 
@@ -199,9 +195,6 @@ class ReportService {
         return categoryReports;
     }
 
-    /**
-     * เช็คว่า subcategory มี transaction ที่ราคาอยู่ในช่วงที่กำหนดหรือไม่
-     */
     hasTransactionInPriceRange(transactions, categoryId, subCategoryId, priceFilters) {
         const relevantTransactions = transactions.filter(txn =>
             txn.matchesCategory(categoryId, subCategoryId)
@@ -221,14 +214,9 @@ class ReportService {
         });
     }
 
-    /**
-     * คำนวณสถิติสต็อกสำหรับแต่ละ subcategory
-     * คำนวณ: จำนวนซื้อ, รวมซื้อ, จำนวนขาย, รวมขาย, คงเหลือ, จำนวนเงินคงเหลือ
-     */
     calculateStockStats(transactions, categoryId, subCategoryId) {
         const stats = new StockStats();
 
-        // Filter transactions ที่ตรงกับ category และ subcategory
         const relevantTransactions = transactions.filter(txn =>
             txn.matchesCategory(categoryId, subCategoryId)
         );

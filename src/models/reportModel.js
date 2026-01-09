@@ -1,14 +1,14 @@
 
 class SubcategoryReport {
     /**
-     * @param {string} subCategoryId - รหัสหมวดหมู่ย่อย
-     * @param {string} subCategoryName - ชื่อหมวดหมู่ย่อย
-     * @param {number} buyQty - จำนวนซื้อ (กิโลกรัม)
-     * @param {number} buyTotalPrice - รวมซื้อ (บาท)
-     * @param {number} sellQty - จำนวนขาย (กิโลกรัม)
-     * @param {number} sellTotalPrice - รวมขาย (บาท)
-     * @param {number} remainingQty - คงเหลือ (กิโลกรัม)
-     * @param {number} remainingTotalPrice - จำนวนเงินคงเหลือ (บาท)
+     * @param {string} subCategoryId 
+     * @param {string} subCategoryName 
+     * @param {number} buyQty 
+     * @param {number} buyTotalPrice 
+     * @param {number} sellQty 
+     * @param {number} sellTotalPrice 
+     * @param {number} remainingQty 
+     * @param {number} remainingTotalPrice 
      */
     constructor(subCategoryId, subCategoryName, buyQty, buyTotalPrice, sellQty, sellTotalPrice, remainingQty, remainingTotalPrice) {
         this.subCategoryId = subCategoryId;
@@ -52,7 +52,6 @@ class CategoryReport {
     }
 
     /**
-     * เพิ่มหมวดหมู่ย่อย
      * @param {SubcategoryReport} subcategoryReport
      */
     addSubcategory(subcategoryReport) {

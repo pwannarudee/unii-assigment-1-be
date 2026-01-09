@@ -2,12 +2,8 @@ const ReportService = require('../services/reportService');
 const { ApiResponse } = require('../models/reportModel');
 
 class ReportController {
-    /**
-     * Query params: categoryId, subCategoryId, orderId, orderFinishedDate, startDate, endDate, grade, transactionType, minPrice, maxPrice
-     */
     async getReport(req, res) {
         try {
-            // รวบรวม filters จาก query parameters
             const filters = {
                 // Category filters
                 categoryId: req.query.categoryId,
@@ -28,6 +24,21 @@ class ReportController {
                 minPrice: req.query.minPrice ? parseFloat(req.query.minPrice) : undefined,
                 maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined
             };
+
+
+            // Validate startDate < endDate
+            if (filters.startDate && filters.endDate) {
+                const start = new Date(filters.startDate);
+                const end = new Date(filters.endDate);
+                if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+                    const errorResponse = ApiResponse.error('Invalid date format for startDate or endDate');
+                    return res.status(400).json(errorResponse);
+                }
+                if (start >= end) {
+                    const errorResponse = ApiResponse.error('startDate must be less than endDate');
+                    return res.status(400).json(errorResponse);
+                }
+            }
 
             Object.keys(filters).forEach(key =>
                 filters[key] === undefined && delete filters[key]
